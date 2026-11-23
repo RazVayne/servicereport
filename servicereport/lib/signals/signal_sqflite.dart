@@ -17,8 +17,15 @@ const String descriptionColumn = 'description';
 const String durationColumn = 'duration';
 const String priceColumn = 'price';
 const String payedColumn = 'payed';
+const String tableDelete = 'DROP TABLE $tableName';
+const String tableCreate =
+    'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL)';
 
 class SignalSqflite {
+  var reportsList = listSignal<ClassReport>([]);
+  var locationsList = listSignal<String>([]);
+  var unpayedReportsCount = signal(0);
+
   var database = futureSignal<Database>(() async {
     if (kIsWeb) {
       databaseFactory = databaseFactoryFfiWeb;
@@ -35,11 +42,13 @@ class SignalSqflite {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
-        await db.execute(
-          'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL)',
-        );
+        await db.execute(tableCreate);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await db.rawQuery(tableDelete);
+        await db.execute(tableCreate);
       },
     );
   });
@@ -48,9 +57,6 @@ class SignalSqflite {
   late var reportsListFuture = futureSignal<List<ClassReport>>(() async {
     return await getReports();
   }, options: AsyncSignalOptions(dependencies: [database]));
-
-  var reportsList = listSignal<ClassReport>([]);
-  var unpayedReportsCount = signal(0);
 
   Future<List<ClassReport>> getReports() async {
     databaseReportsList.clear();
@@ -65,12 +71,14 @@ class SignalSqflite {
       }
     }
 
+    locationsList.clear();
     unpayedReportsCount.value = 0;
     if (reportsList.isNotEmpty) {
       for (var report in reportsList) {
         if (report.payed == 0) {
           unpayedReportsCount.value++;
         }
+        locationsList.add(report.location);
       }
     }
 

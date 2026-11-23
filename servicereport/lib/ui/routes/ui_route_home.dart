@@ -1,3 +1,4 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +46,14 @@ class UiRouteHome extends StatelessWidget {
         builder: (context) => signalSqflite.reportsListFuture.value.map(
           data: (reportsList) {
             return reportsList.isNotEmpty
-                ? UiWidgetCardHomeReport(report: reportsList.first)
+                ? ListView.builder(
+                    padding: const EdgeInsets.all(8.0),
+                    itemCount: reportsList.length,
+                    itemBuilder: (context, index) =>
+                        UiWidgetCardHomeReport(report: reportsList[index])
+                            .animate(autoPlay: true)
+                            .fadeIn(duration: const Duration(seconds: 1)),
+                  )
                 : Center(child: const Icon(FLucideIcons.ghost));
           },
           error: (err, stack) => Center(

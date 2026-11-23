@@ -1,7 +1,7 @@
 import 'package:servicereport/signals/signal_sqflite.dart';
 
 class ClassReport {
-  int id;
+  int id = 0;
   String date = DateTime.now().toIso8601String();
   String location = 'none';
   String description = 'none';
@@ -9,7 +9,9 @@ class ClassReport {
   int price = 0;
   int payed = 0;
 
-  ClassReport(
+  ClassReport();
+
+  ClassReport.create(
     this.id,
     this.date,
     this.location,
@@ -37,5 +39,33 @@ class ClassReport {
       priceColumn: price,
       payedColumn: payed,
     };
+  }
+
+  void setId(int id) {
+    this.id = id;
+  }
+
+  void setDate(String date) {
+    this.date = date;
+  }
+
+  void setLocation(String location) {
+    this.location = location;
+  }
+
+  void setDescription(String description) {
+    this.description = description;
+  }
+
+  void setDuration(int duration) {
+    this.duration = duration;
+  }
+
+  void setPrice(int price) {
+    this.price = price;
+  }
+
+  void setPayed(int payed) {
+    this.payed = payed;
   }
 }
