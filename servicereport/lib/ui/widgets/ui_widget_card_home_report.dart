@@ -1,8 +1,12 @@
-import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
+import 'package:servicereport/main.dart';
+import 'package:signals/signals_hooks.dart';
 
-class UiWidgetCardHomeReport extends StatelessWidget {
+final isSelected = signal<int>(-1);
+
+class UiWidgetCardHomeReport extends SignalWidget {
   final ClassReport report;
   const UiWidgetCardHomeReport({super.key, required this.report});
 
@@ -11,14 +15,60 @@ class UiWidgetCardHomeReport extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: FTile(
+        onPress: () {
+          isSelected.value = report.id;
+          showFSheet(
+            useRootNavigator: true,
+            useSafeArea: true,
+            context: context,
+            builder: (context) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: FCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      spacing: 8.0,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FButton.icon(
+                          variant: .destructive,
+                          onPress: () {},
+                          child: const Icon(FLucideIcons.delete),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            side: .btt,
+          );
+        },
+        selected: isSelected.value == report.id ? true : false,
         prefix: FButton.icon(
-          onPress: () {},
+          onPress: () async {
+            if (await signalSqflite.updateReportPayed(
+                  report.id,
+                  report.payed > 0 ? 0 : 1,
+                ) >
+                0) {
+              signalSqflite.reportsListFuture.reload();
+
+              if (context.mounted) {
+                showFToast(context: context, title: Text("Report updated."));
+              }
+            }
+          },
           child: Icon(
             report.payed > 0 ? FLucideIcons.euro : FLucideIcons.handCoins,
+            color: report.payed > 0 ? Colors.green : Colors.red,
           ),
         ),
         title: Text(report.description),
         subtitle: Text(report.location),
+        details: Text('${report.duration.toString()} hours = '),
+        suffix: FBadge(child: Text(report.price.toString())),
       ),
     );
   }

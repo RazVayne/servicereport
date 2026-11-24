@@ -61,7 +61,7 @@ class SignalSqflite {
   Future<List<ClassReport>> getReports() async {
     databaseReportsList.clear();
     if (database.value.value != null) {
-      databaseReportsList = await database.value.value!.query(tableName);
+      databaseReportsList.addAll(await database.value.value!.query(tableName));
     }
 
     reportsList.clear();
@@ -103,6 +103,15 @@ class SignalSqflite {
       report.toMap(),
       where: '$idColumn = ?',
       whereArgs: [report.id],
+    );
+  }
+
+  Future<int> updateReportPayed(int id, int payed) async {
+    return await database.value.value!.update(
+      tableName,
+      {payedColumn: payed},
+      where: '$idColumn = ?',
+      whereArgs: [id],
     );
   }
 }
