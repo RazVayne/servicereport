@@ -29,6 +29,7 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                 child: const Icon(FLucideIcons.check),
                 onPress: () async {
                   if (_formKey.currentState!.validate()) {
+                    _formKey.currentState!.save();
                     _reportInserted = await signalSqflite.insertReport(
                       _classReport,
                     );
@@ -75,8 +76,12 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     onSubmit: (value) {
                       _classReport.setDate(value.toIso8601String());
                     },
+                    onSaved: (value) {
+                      _classReport.setDate(value!.toIso8601String());
+                    },
                   ),
                   FTextFormField(
+                    autofocus: true,
                     description: const Text("Location"),
                     autovalidateMode: .always,
                     autofillHints: signalSqflite.locationsList,
@@ -87,8 +92,12 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     onSubmit: (value) {
                       _classReport.setLocation(value);
                     },
+                    onSaved: (value) {
+                      _classReport.setLocation(value!);
+                    },
                   ),
                   FTextFormField.multiline(
+                    autofocus: true,
                     description: const Text("Description"),
                     autovalidateMode: .always,
                     textCapitalization: TextCapitalization.sentences,
@@ -98,8 +107,12 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     onSubmit: (value) {
                       _classReport.setDescription(value);
                     },
+                    onSaved: (value) {
+                      _classReport.setDescription(value!);
+                    },
                   ),
                   FTextFormField(
+                    autofocus: true,
                     description: const Text("Duration"),
                     autovalidateMode: .always,
                     inputFormatters: [
@@ -110,8 +123,12 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     onSubmit: (value) {
                       _classReport.setDuration(int.parse(value));
                     },
+                    onSaved: (value) {
+                      _classReport.setDuration(int.parse(value!));
+                    },
                   ),
                   FTextFormField(
+                    autofocus: true,
                     description: const Text("Price"),
                     autovalidateMode: .always,
                     inputFormatters: [
@@ -121,6 +138,9 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                         (value!.isNotEmpty) ? null : "Field can't be empty.",
                     onSubmit: (value) {
                       _classReport.setPrice(int.parse(value));
+                    },
+                    onSaved: (value) {
+                      _classReport.setPrice(int.parse(value!));
                     },
                   ),
                   FormField(

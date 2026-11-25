@@ -22,8 +22,11 @@ const String tableCreate =
     'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL)';
 
 class SignalSqflite {
-  var reportsList = listSignal<ClassReport>([]);
+  var reportsListPayed = listSignal<ClassReport>([]);
+  var reportsListUnpayed = listSignal<ClassReport>([]);
   var locationsList = listSignal<String>([]);
+  var reportsListDatabase = listSignal<ClassReport>([]);
+  late var databaseReportsList = <Map<String, Object?>>[];
   var unpayedReportsCount = signal(0);
 
   var database = futureSignal<Database>(() async {
@@ -53,36 +56,40 @@ class SignalSqflite {
     );
   });
 
-  late var databaseReportsList = <Map<String, Object?>>[];
-  late var reportsListFuture = futureSignal<List<ClassReport>>(() async {
+  late var reportsListFuture = futureSignal<List<List<ClassReport>>>(() async {
     return await getReports();
   }, options: AsyncSignalOptions(dependencies: [database]));
 
-  Future<List<ClassReport>> getReports() async {
+  Future<List<List<ClassReport>>> getReports() async {
     databaseReportsList.clear();
     if (database.value.value != null) {
       databaseReportsList.addAll(await database.value.value!.query(tableName));
     }
 
-    reportsList.clear();
+    reportsListDatabase.clear();
     if (databaseReportsList.isNotEmpty) {
       for (var databaseReport in databaseReportsList) {
-        reportsList.add(ClassReport.fromMap(databaseReport));
+        reportsListDatabase.add(ClassReport.fromMap(databaseReport));
       }
     }
 
+    reportsListPayed.clear();
+    reportsListUnpayed.clear();
     locationsList.clear();
     unpayedReportsCount.value = 0;
-    if (reportsList.isNotEmpty) {
-      for (var report in reportsList) {
+    if (reportsListDatabase.isNotEmpty) {
+      for (var report in reportsListDatabase) {
         if (report.payed == 0) {
           unpayedReportsCount.value++;
+          reportsListUnpayed.add(report);
+        } else {
+          reportsListPayed.add(report);
         }
         locationsList.add(report.location);
       }
     }
 
-    return reportsList;
+    return [reportsListUnpayed, reportsListPayed];
   }
 
   Future<int> deleteReport(ClassReport report) async {

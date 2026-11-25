@@ -18,6 +18,8 @@ class UiWidgetCardHomeReport extends SignalWidget {
         onPress: () {
           isSelected.value = report.id;
           showFSheet(
+            mainAxisMaxRatio: 0.25,
+            avoidBottomInset: true,
             useRootNavigator: true,
             useSafeArea: true,
             context: context,
@@ -31,10 +33,33 @@ class UiWidgetCardHomeReport extends SignalWidget {
                       spacing: 8.0,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        FButton.icon(
+                        FButton(
                           variant: .destructive,
+                          onPress: () async {
+                            if (await signalSqflite.deleteReport(report) > 0) {
+                              signalSqflite.reportsListFuture.reload();
+
+                              if (context.mounted) {
+                                showFToast(
+                                  context: context,
+                                  title: Text("Report deleted."),
+                                );
+                                router.pop();
+                              }
+                            }
+                          },
+                          prefix: const Icon(FLucideIcons.trash),
+                          child: const Text("Delete"),
+                        ),
+                        FButton(
                           onPress: () {},
-                          child: const Icon(FLucideIcons.delete),
+                          prefix: const Icon(FLucideIcons.toggleRight),
+                          child: const Text("Payed"),
+                        ),
+                        FButton(
+                          onPress: () {},
+                          prefix: const Icon(FLucideIcons.edit),
+                          child: const Text("Edit"),
                         ),
                       ],
                     ),
@@ -66,7 +91,7 @@ class UiWidgetCardHomeReport extends SignalWidget {
           ),
         ),
         title: Text(report.description),
-        subtitle: Text(report.location),
+        subtitle: Text('${report.location} - ${report.date.substring(0, 10)}'),
         details: Text('${report.duration.toString()} hours = '),
         suffix: FBadge(child: Text(report.price.toString())),
       ),

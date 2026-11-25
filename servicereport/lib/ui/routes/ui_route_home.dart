@@ -45,16 +45,49 @@ class UiRouteHome extends StatelessWidget {
       body: SignalBuilder(
         builder: (context) => signalSqflite.reportsListFuture.value.map(
           data: (reportsList) {
-            return reportsList.isNotEmpty
-                ? ListView.builder(
-                    padding: const EdgeInsets.all(8.0),
-                    itemCount: reportsList.length,
-                    itemBuilder: (context, index) =>
-                        UiWidgetCardHomeReport(report: reportsList[index])
-                            .animate(autoPlay: true)
-                            .fadeIn(duration: const Duration(seconds: 1)),
-                  )
-                : Center(child: const Icon(FLucideIcons.ghost));
+            return Padding(
+              padding: const EdgeInsets.all(4.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
+                    SizedBox(
+                      height: (MediaQuery.of(context).size.height / 2) - 16,
+                      width: MediaQuery.of(context).size.width,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(8.0),
+                        itemCount: reportsList[0].length,
+                        itemBuilder: (context, index) =>
+                            UiWidgetCardHomeReport(
+                                  report: reportsList[0].elementAt(index),
+                                )
+                                .animate(autoPlay: true)
+                                .fadeIn(duration: const Duration(seconds: 1)),
+                      ),
+                    )
+                  else
+                    Center(child: const Icon(FLucideIcons.ghost)),
+                  FDivider(),
+                  if (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
+                    SizedBox(
+                      height: (MediaQuery.of(context).size.height / 2) - 16,
+                      width: MediaQuery.of(context).size.width,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(8.0),
+                        itemCount: reportsList[1].length,
+                        itemBuilder: (context, index) =>
+                            UiWidgetCardHomeReport(
+                                  report: reportsList[1].elementAt(index),
+                                )
+                                .animate(autoPlay: true)
+                                .fadeIn(duration: const Duration(seconds: 1)),
+                      ),
+                    )
+                  else
+                    Center(child: const Icon(FLucideIcons.ghost)),
+                ],
+              ),
+            );
           },
           error: (err, stack) => Center(
             child: FTile(
