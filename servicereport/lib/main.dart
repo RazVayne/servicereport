@@ -55,7 +55,13 @@ final router = GoRouter(
             GoRoute(path: '/', builder: (context, state) => UiRouteHome()),
             GoRoute(
               path: '/add_service_report',
-              builder: (context, state) => UiRouteFormAddReport(),
+              builder: (context, state) {
+                final extra = state.extra as Map<String, dynamic>;
+                return UiRouteFormAddReport(
+                  extra['classReport'],
+                  extra['isUpdate'],
+                );
+              },
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
 import 'package:servicereport/ui/widgets/ui_widget_card_home_report.dart';
 import 'package:signals/signals_hooks.dart';
@@ -28,7 +29,13 @@ class UiRouteHome extends StatelessWidget {
                     FHeaderAction(
                       icon: const Icon(FLucideIcons.plus),
                       onPress: () {
-                        context.push('/add_service_report');
+                        context.push(
+                          '/add_service_report',
+                          extra: {
+                            'classReport': ClassReport(),
+                            'isUpdate': false,
+                          },
+                        );
                       },
                     ),
                   ],
@@ -50,41 +57,48 @@ class UiRouteHome extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
-                    SizedBox(
-                      height: (MediaQuery.of(context).size.height / 2) - 16,
-                      width: MediaQuery.of(context).size.width,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(8.0),
-                        itemCount: reportsList[0].length,
-                        itemBuilder: (context, index) =>
-                            UiWidgetCardHomeReport(
-                                  report: reportsList[0].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1)),
-                      ),
-                    )
-                  else
-                    Center(child: const Icon(FLucideIcons.ghost)),
-                  FDivider(),
-                  if (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
-                    SizedBox(
-                      height: (MediaQuery.of(context).size.height / 2) - 16,
-                      width: MediaQuery.of(context).size.width,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(8.0),
-                        itemCount: reportsList[1].length,
-                        itemBuilder: (context, index) =>
-                            UiWidgetCardHomeReport(
-                                  report: reportsList[1].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1)),
-                      ),
-                    )
-                  else
-                    Center(child: const Icon(FLucideIcons.ghost)),
+                  AnimatedContainer(
+                    height: (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
+                        ? (MediaQuery.of(context).size.height / 2) - 16
+                        : 0,
+                    width: (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
+                        ? MediaQuery.of(context).size.width
+                        : 0,
+                    duration: const Duration(seconds: 1),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: reportsList[0].length,
+                      itemBuilder: (context, index) =>
+                          UiWidgetCardHomeReport(
+                                classReport: reportsList[0].elementAt(index),
+                              )
+                              .animate(autoPlay: true)
+                              .fadeIn(duration: const Duration(seconds: 1)),
+                    ),
+                  ),
+                  FDivider()
+                      .animate(autoPlay: true)
+                      .fadeIn(duration: const Duration(seconds: 1)),
+
+                  AnimatedContainer(
+                    height: (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
+                        ? (MediaQuery.of(context).size.height / 2) - 16
+                        : 0,
+                    width: (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
+                        ? MediaQuery.of(context).size.width
+                        : 0,
+                    duration: const Duration(seconds: 1),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: reportsList[1].length,
+                      itemBuilder: (context, index) =>
+                          UiWidgetCardHomeReport(
+                                classReport: reportsList[1].elementAt(index),
+                              )
+                              .animate(autoPlay: true)
+                              .fadeIn(duration: const Duration(seconds: 1)),
+                    ),
+                  ),
                 ],
               ),
             );

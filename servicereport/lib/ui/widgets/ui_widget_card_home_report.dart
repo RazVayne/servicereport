@@ -1,4 +1,5 @@
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
@@ -7,8 +8,8 @@ import 'package:signals/signals_hooks.dart';
 final isSelected = signal<int>(-1);
 
 class UiWidgetCardHomeReport extends SignalWidget {
-  final ClassReport report;
-  const UiWidgetCardHomeReport({super.key, required this.report});
+  final ClassReport classReport;
+  const UiWidgetCardHomeReport({super.key, required this.classReport});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class UiWidgetCardHomeReport extends SignalWidget {
       padding: const EdgeInsets.all(8.0),
       child: FTile(
         onPress: () {
-          isSelected.value = report.id;
+          isSelected.value = classReport.id;
           showFSheet(
             mainAxisMaxRatio: 0.25,
             avoidBottomInset: true,
@@ -36,7 +37,8 @@ class UiWidgetCardHomeReport extends SignalWidget {
                         FButton(
                           variant: .destructive,
                           onPress: () async {
-                            if (await signalSqflite.deleteReport(report) > 0) {
+                            if (await signalSqflite.deleteReport(classReport) >
+                                0) {
                               signalSqflite.reportsListFuture.reload();
 
                               if (context.mounted) {
@@ -57,7 +59,15 @@ class UiWidgetCardHomeReport extends SignalWidget {
                           child: const Text("Payed"),
                         ),
                         FButton(
-                          onPress: () {},
+                          onPress: () {
+                            context.push(
+                              '/add_service_report',
+                              extra: {
+                                'classReport': classReport,
+                                'isUpdate': true,
+                              },
+                            );
+                          },
                           prefix: const Icon(FLucideIcons.edit),
                           child: const Text("Edit"),
                         ),
@@ -70,12 +80,12 @@ class UiWidgetCardHomeReport extends SignalWidget {
             side: .btt,
           );
         },
-        selected: isSelected.value == report.id ? true : false,
+        selected: isSelected.value == classReport.id ? true : false,
         prefix: FButton.icon(
           onPress: () async {
             if (await signalSqflite.updateReportPayed(
-                  report.id,
-                  report.payed > 0 ? 0 : 1,
+                  classReport.id,
+                  classReport.payed > 0 ? 0 : 1,
                 ) >
                 0) {
               signalSqflite.reportsListFuture.reload();
@@ -86,14 +96,16 @@ class UiWidgetCardHomeReport extends SignalWidget {
             }
           },
           child: Icon(
-            report.payed > 0 ? FLucideIcons.euro : FLucideIcons.handCoins,
-            color: report.payed > 0 ? Colors.green : Colors.red,
+            classReport.payed > 0 ? FLucideIcons.euro : FLucideIcons.handCoins,
+            color: classReport.payed > 0 ? Colors.green : Colors.red,
           ),
         ),
-        title: Text(report.description),
-        subtitle: Text('${report.location} - ${report.date.substring(0, 10)}'),
-        details: Text('${report.duration.toString()} hours = '),
-        suffix: FBadge(child: Text(report.price.toString())),
+        title: Text(classReport.description),
+        subtitle: Text(
+          '${classReport.location} - ${classReport.date.substring(0, 10)}',
+        ),
+        details: Text('${classReport.duration.toString()} hours = '),
+        suffix: FBadge(child: Text('${classReport.price.toString()} RON')),
       ),
     );
   }

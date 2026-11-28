@@ -5,7 +5,9 @@ import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
 
 class UiRouteFormAddReport extends StatefulWidget {
-  const UiRouteFormAddReport({super.key});
+  final ClassReport classReport;
+  final bool isUpdate;
+  const UiRouteFormAddReport(this.classReport, this.isUpdate, {super.key});
 
   @override
   State<UiRouteFormAddReport> createState() => _UiRouteFormAddReportState();
@@ -14,7 +16,6 @@ class UiRouteFormAddReport extends StatefulWidget {
 class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
   final _formKey = GlobalKey<FormState>();
   var _isPayed = false;
-  final _classReport = ClassReport();
   int _reportInserted = 0;
 
   @override
@@ -23,30 +24,55 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
       headerSliverBuilder: (context, innerScroll) => [
         SliverAppBar(
           title: FHeader(
-            title: const Text("Add service report"),
+            title: widget.isUpdate
+                ? const Text('Edit service report.')
+                : Text("Add service report"),
             suffixes: [
               FButton.icon(
                 child: const Icon(FLucideIcons.check),
                 onPress: () async {
                   if (_formKey.currentState!.validate()) {
                     _formKey.currentState!.save();
-                    _reportInserted = await signalSqflite.insertReport(
-                      _classReport,
-                    );
-                    if (context.mounted) {
-                      if ((_reportInserted > 0)) {
-                        await signalSqflite.getReports();
-                        if (context.mounted) {
+
+                    if (widget.isUpdate) {
+                      _reportInserted = await signalSqflite.updateReport(
+                        widget.classReport,
+                      );
+                      if (context.mounted) {
+                        if ((_reportInserted > 0)) {
+                          await signalSqflite.getReports();
+                          if (context.mounted) {
+                            showFToast(
+                              context: context,
+                              title: const Text("Report updated."),
+                            );
+                          }
+                        } else {
                           showFToast(
                             context: context,
-                            title: const Text("Report added."),
+                            title: const Text("Failed to update report."),
                           );
                         }
-                      } else {
-                        showFToast(
-                          context: context,
-                          title: const Text("Failed to add report."),
-                        );
+                      }
+                    } else {
+                      _reportInserted = await signalSqflite.insertReport(
+                        widget.classReport,
+                      );
+                      if (context.mounted) {
+                        if ((_reportInserted > 0)) {
+                          await signalSqflite.getReports();
+                          if (context.mounted) {
+                            showFToast(
+                              context: context,
+                              title: const Text("Report added."),
+                            );
+                          }
+                        } else {
+                          showFToast(
+                            context: context,
+                            title: const Text("Failed to add report."),
+                          );
+                        }
                       }
                     }
                   }
@@ -74,11 +100,14 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                         ? "Date can't be empty"
                         : null,
                     onSubmit: (value) {
-                      _classReport.setDate(value.toIso8601String());
+                      widget.classReport.setDate(value.toIso8601String());
                     },
                     onSaved: (value) {
-                      _classReport.setDate(value!.toIso8601String());
+                      widget.classReport.setDate(value!.toIso8601String());
                     },
+                    selectionControl: .managedSingle(
+                      initial: DateTime.tryParse(widget.classReport.date),
+                    ),
                   ),
                   FTextFormField(
                     autofocus: true,
@@ -90,11 +119,18 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                         ? null
                         : "Field has less than 2 characters.",
                     onSubmit: (value) {
-                      _classReport.setLocation(value);
+                      widget.classReport.setLocation(value);
                     },
                     onSaved: (value) {
-                      _classReport.setLocation(value!);
+                      widget.classReport.setLocation(value!);
                     },
+                    control: .managed(
+                      initial: TextEditingValue(
+                        text: widget.isUpdate
+                            ? widget.classReport.location
+                            : '',
+                      ),
+                    ),
                   ),
                   FTextFormField.multiline(
                     autofocus: true,
@@ -105,11 +141,18 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                         ? null
                         : "Field has less than 2 characters.",
                     onSubmit: (value) {
-                      _classReport.setDescription(value);
+                      widget.classReport.setDescription(value);
                     },
                     onSaved: (value) {
-                      _classReport.setDescription(value!);
+                      widget.classReport.setDescription(value!);
                     },
+                    control: .managed(
+                      initial: TextEditingValue(
+                        text: widget.isUpdate
+                            ? widget.classReport.description
+                            : '',
+                      ),
+                    ),
                   ),
                   FTextFormField(
                     autofocus: true,
@@ -121,11 +164,18 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     validator: (value) =>
                         (value!.isNotEmpty) ? null : "Field can't be empty.",
                     onSubmit: (value) {
-                      _classReport.setDuration(int.parse(value));
+                      widget.classReport.setDuration(int.parse(value));
                     },
                     onSaved: (value) {
-                      _classReport.setDuration(int.parse(value!));
+                      widget.classReport.setDuration(int.parse(value!));
                     },
+                    control: .managed(
+                      initial: TextEditingValue(
+                        text: widget.isUpdate
+                            ? widget.classReport.duration.toString()
+                            : '',
+                      ),
+                    ),
                   ),
                   FTextFormField(
                     autofocus: true,
@@ -137,19 +187,28 @@ class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
                     validator: (value) =>
                         (value!.isNotEmpty) ? null : "Field can't be empty.",
                     onSubmit: (value) {
-                      _classReport.setPrice(int.parse(value));
+                      widget.classReport.setPrice(int.parse(value));
                     },
                     onSaved: (value) {
-                      _classReport.setPrice(int.parse(value!));
+                      widget.classReport.setPrice(int.parse(value!));
                     },
+                    control: .managed(
+                      initial: TextEditingValue(
+                        text: widget.isUpdate
+                            ? widget.classReport.price.toString()
+                            : '',
+                      ),
+                    ),
                   ),
                   FormField(
                     builder: (state) => FSwitch(
                       label: const Text("Payed"),
-                      value: _isPayed,
+                      value: widget.isUpdate
+                          ? (widget.classReport.payed > 0 ? true : false)
+                          : _isPayed,
                       onChange: (value) {
                         _isPayed = value;
-                        _classReport.setPayed(value ? 1 : 0);
+                        widget.classReport.setPayed(value ? 1 : 0);
                         state.didChange(value);
                       },
                     ),
