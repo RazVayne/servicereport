@@ -4,86 +4,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
 
-class UiRouteFormAddReport extends StatefulWidget {
+class UiWidgetFormReport extends StatefulWidget {
   final ClassReport classReport;
   final bool isUpdate;
-  const UiRouteFormAddReport(this.classReport, this.isUpdate, {super.key});
+  final GlobalKey<FormState> formKey;
+  const UiWidgetFormReport(
+    this.classReport,
+    this.isUpdate,
+    this.formKey, {
+    super.key,
+  });
 
   @override
-  State<UiRouteFormAddReport> createState() => _UiRouteFormAddReportState();
+  State<UiWidgetFormReport> createState() => _UiWidgetFormReportState();
 }
 
-class _UiRouteFormAddReportState extends State<UiRouteFormAddReport> {
-  final _formKey = GlobalKey<FormState>();
+class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
   var _isPayed = false;
-  int _reportInserted = 0;
 
   @override
   Widget build(BuildContext context) {
-    return NestedScrollView(
-      headerSliverBuilder: (context, innerScroll) => [
-        SliverAppBar(
-          title: FHeader(
-            title: widget.isUpdate
-                ? const Text('Edit service report.')
-                : Text("Add service report"),
-            suffixes: [
-              FButton.icon(
-                child: const Icon(FLucideIcons.check),
-                onPress: () async {
-                  if (_formKey.currentState!.validate()) {
-                    _formKey.currentState!.save();
-
-                    if (widget.isUpdate) {
-                      _reportInserted = await signalSqflite.updateReport(
-                        widget.classReport,
-                      );
-                      if (context.mounted) {
-                        if ((_reportInserted > 0)) {
-                          await signalSqflite.getReports();
-                          if (context.mounted) {
-                            showFToast(
-                              context: context,
-                              title: const Text("Report updated."),
-                            );
-                          }
-                        } else {
-                          showFToast(
-                            context: context,
-                            title: const Text("Failed to update report."),
-                          );
-                        }
-                      }
-                    } else {
-                      _reportInserted = await signalSqflite.insertReport(
-                        widget.classReport,
-                      );
-                      if (context.mounted) {
-                        if ((_reportInserted > 0)) {
-                          await signalSqflite.getReports();
-                          if (context.mounted) {
-                            showFToast(
-                              context: context,
-                              title: const Text("Report added."),
-                            );
-                          }
-                        } else {
-                          showFToast(
-                            context: context,
-                            title: const Text("Failed to add report."),
-                          );
-                        }
-                      }
-                    }
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
-      body: Form(
-        key: _formKey,
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Form(
+        key: widget.formKey,
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: FCard(

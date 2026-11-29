@@ -16,6 +16,9 @@ class UiPermBottomNavBar extends StatefulWidget {
   State<UiPermBottomNavBar> createState() => _UiPermBottomNavBarState();
 }
 
+bool errorToastShown = false;
+bool loggedInToastShown = false;
+
 class _UiPermBottomNavBarState extends State<UiPermBottomNavBar> {
   @override
   void initState() {
@@ -31,9 +34,6 @@ class _UiPermBottomNavBarState extends State<UiPermBottomNavBar> {
 
   @override
   Widget build(BuildContext context) {
-    bool errorToastShown = false;
-    bool loggedInToastShown = false;
-
     return FBottomNavigationBar(
       index: widget.statefulNavigationShell.currentIndex,
       onChange: (currentIndex) {

@@ -16,7 +16,7 @@ class UiRouteHome extends StatelessWidget {
       headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
         return [
           SliverAppBar(
-            expandedHeight: 150.0,
+            expandedHeight: 150.0, 
             flexibleSpace: FlexibleSpaceBar(
               title: SignalBuilder(
                 builder: (context) => FHeader(
@@ -41,6 +41,8 @@ class UiRouteHome extends StatelessWidget {
                   ],
                 ),
               ),
+              centerTitle: true,
+              expandedTitleScale: 1,
               background: Image.asset(
                 "assets/cover/sliverappbar_cover.jpg",
                 fit: BoxFit.cover,
@@ -57,46 +59,42 @@ class UiRouteHome extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedContainer(
-                    height: (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
-                        ? (MediaQuery.of(context).size.height / 2) - 16
-                        : 0,
-                    width: (reportsList.isNotEmpty & reportsList[0].isNotEmpty)
-                        ? MediaQuery.of(context).size.width
-                        : 0,
+                  AnimatedSize(
                     duration: const Duration(seconds: 1),
                     child: ListView.builder(
+                      shrinkWrap: true,
+                      physics: const ClampingScrollPhysics(),
                       padding: const EdgeInsets.all(8.0),
                       itemCount: reportsList[0].length,
                       itemBuilder: (context, index) =>
-                          UiWidgetCardHomeReport(
-                                classReport: reportsList[0].elementAt(index),
-                              )
-                              .animate(autoPlay: true)
-                              .fadeIn(duration: const Duration(seconds: 1)),
+                          reportsList.isNotEmpty && reportsList[0].isNotEmpty
+                          ? UiWidgetCardHomeReport(
+                                  classReport: reportsList[0].elementAt(index),
+                                )
+                                .animate(autoPlay: true)
+                                .fadeIn(duration: const Duration(seconds: 1))
+                          : const SizedBox.shrink(),
                     ),
                   ),
                   FDivider()
                       .animate(autoPlay: true)
                       .fadeIn(duration: const Duration(seconds: 1)),
 
-                  AnimatedContainer(
-                    height: (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
-                        ? (MediaQuery.of(context).size.height / 2) - 16
-                        : 0,
-                    width: (reportsList.isNotEmpty & reportsList[1].isNotEmpty)
-                        ? MediaQuery.of(context).size.width
-                        : 0,
+                  AnimatedSize(
                     duration: const Duration(seconds: 1),
                     child: ListView.builder(
+                      shrinkWrap: true,
+                      physics: const ClampingScrollPhysics(),
                       padding: const EdgeInsets.all(8.0),
                       itemCount: reportsList[1].length,
                       itemBuilder: (context, index) =>
-                          UiWidgetCardHomeReport(
-                                classReport: reportsList[1].elementAt(index),
-                              )
-                              .animate(autoPlay: true)
-                              .fadeIn(duration: const Duration(seconds: 1)),
+                          reportsList.isNotEmpty && reportsList[1].isNotEmpty
+                          ? UiWidgetCardHomeReport(
+                                  classReport: reportsList[1].elementAt(index),
+                                )
+                                .animate(autoPlay: true)
+                                .fadeIn(duration: const Duration(seconds: 1))
+                          : const SizedBox.shrink(),
                     ),
                   ),
                 ],
