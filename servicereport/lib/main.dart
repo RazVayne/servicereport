@@ -44,6 +44,7 @@ final router = GoRouter(
             footer: UiPermBottomNavBar(
               statefulNavigationShell: navigationShell,
             ),
+            childPad: false,
             child: navigationShell,
           ),
         );

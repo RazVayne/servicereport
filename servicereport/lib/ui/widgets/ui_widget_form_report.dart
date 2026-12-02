@@ -21,6 +21,22 @@ class UiWidgetFormReport extends StatefulWidget {
 
 class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
   var _isPayed = false;
+  final TextEditingController _locationTextEditingController =
+      TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _locationTextEditingController.text = widget.isUpdate
+        ? widget.classReport.location
+        : '';
+  }
+
+  @override
+  void dispose() {
+    _locationTextEditingController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,33 +69,60 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                       initial: DateTime.tryParse(widget.classReport.date),
                     ),
                   ),
-                  FTextFormField(
-                    autofocus: true,
-                    description: const Text("Location"),
-                    autovalidateMode: .always,
-                    autofillHints: signalSqflite.locationsList,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (value) => (value!.length > 1)
-                        ? null
-                        : "Field has less than 2 characters.",
-                    onSubmit: (value) {
-                      widget.classReport.setLocation(value);
-                    },
-                    onSaved: (value) {
-                      widget.classReport.setLocation(value!);
-                    },
-                    control: .managed(
-                      initial: TextEditingValue(
-                        text: widget.isUpdate
-                            ? widget.classReport.location
-                            : '',
+                  Column(
+                    mainAxisSize: .min,
+                    spacing: 4.0,
+                    children: [
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        height: 32.0,
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          scrollDirection: .horizontal,
+                          itemCount: signalSqflite.locationsList.length,
+                          itemBuilder: (context, index) =>
+                              signalSqflite.locationsList.isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(right: 2.0),
+                                  child: FButton(
+                                    size: .xs,
+                                    mainAxisSize: .min,
+                                    onPress: () {
+                                      _locationTextEditingController.text =
+                                          signalSqflite.locationsList[index];
+                                    },
+                                    child: Text(
+                                      signalSqflite.locationsList[index],
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                       ),
-                    ),
+                      FTextFormField(
+                        autofocus: true,
+                        textInputAction: .next,
+                        description: const Text("Location"),
+                        autovalidateMode: .onUserInteraction,
+                        textCapitalization: TextCapitalization.sentences,
+                        validator: (value) => (value!.length > 1)
+                            ? null
+                            : "Field has less than 2 characters.",
+                        onSubmit: (value) {
+                          widget.classReport.setLocation(value);
+                        },
+                        onSaved: (value) {
+                          widget.classReport.setLocation(value!);
+                        },
+                        control: .managed(
+                          controller: _locationTextEditingController,
+                        ),
+                      ),
+                    ],
                   ),
                   FTextFormField.multiline(
-                    autofocus: true,
                     description: const Text("Description"),
-                    autovalidateMode: .always,
+                    autovalidateMode: .onUserInteraction,
                     textCapitalization: TextCapitalization.sentences,
                     validator: (value) => (value!.length > 1)
                         ? null
@@ -99,19 +142,24 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                     ),
                   ),
                   FTextFormField(
-                    autofocus: true,
+                    textInputAction: .next,
                     description: const Text("Duration"),
-                    autovalidateMode: .always,
+                    autovalidateMode: .onUserInteraction,
+                    keyboardType: .number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
                     ],
                     validator: (value) =>
                         (value!.isNotEmpty) ? null : "Field can't be empty.",
                     onSubmit: (value) {
-                      widget.classReport.setDuration(int.parse(value));
+                      if (value.isNotEmpty) {
+                        widget.classReport.setDuration(int.parse(value));
+                      }
                     },
                     onSaved: (value) {
-                      widget.classReport.setDuration(int.parse(value!));
+                      if (value != null && value.isNotEmpty) {
+                        widget.classReport.setDuration(int.parse(value));
+                      }
                     },
                     control: .managed(
                       initial: TextEditingValue(
@@ -121,20 +169,25 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                       ),
                     ),
                   ),
-                  FTextFormField(
-                    autofocus: true,
+                  FTextFormField( 
+                    textInputAction: .done,
                     description: const Text("Price"),
-                    autovalidateMode: .always,
+                    autovalidateMode: .onUserInteraction,
+                    keyboardType: .number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
                     ],
                     validator: (value) =>
                         (value!.isNotEmpty) ? null : "Field can't be empty.",
                     onSubmit: (value) {
-                      widget.classReport.setPrice(int.parse(value));
+                      if (value.isNotEmpty) {
+                        widget.classReport.setPrice(int.parse(value));
+                      }
                     },
                     onSaved: (value) {
-                      widget.classReport.setPrice(int.parse(value!));
+                      if (value != null && value.isNotEmpty) {
+                        widget.classReport.setPrice(int.parse(value));
+                      }
                     },
                     control: .managed(
                       initial: TextEditingValue(

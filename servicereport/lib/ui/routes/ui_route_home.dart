@@ -16,7 +16,7 @@ class UiRouteHome extends StatelessWidget {
       headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
         return [
           SliverAppBar(
-            expandedHeight: 150.0, 
+            expandedHeight: 150.0,
             flexibleSpace: FlexibleSpaceBar(
               title: SignalBuilder(
                 builder: (context) => FHeader(
@@ -45,7 +45,7 @@ class UiRouteHome extends StatelessWidget {
               expandedTitleScale: 1,
               background: Image.asset(
                 "assets/cover/sliverappbar_cover.jpg",
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
               ),
             ),
           ),
@@ -69,7 +69,7 @@ class UiRouteHome extends StatelessWidget {
                       itemBuilder: (context, index) =>
                           reportsList.isNotEmpty && reportsList[0].isNotEmpty
                           ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[0].elementAt(index),
+                                  classReport: signal<ClassReport>(reportsList[0].elementAt(index)),
                                 )
                                 .animate(autoPlay: true)
                                 .fadeIn(duration: const Duration(seconds: 1))
@@ -90,7 +90,7 @@ class UiRouteHome extends StatelessWidget {
                       itemBuilder: (context, index) =>
                           reportsList.isNotEmpty && reportsList[1].isNotEmpty
                           ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[1].elementAt(index),
+                                  classReport: signal<ClassReport>(reportsList[1].elementAt(index)),
                                 )
                                 .animate(autoPlay: true)
                                 .fadeIn(duration: const Duration(seconds: 1))
