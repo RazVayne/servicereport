@@ -69,7 +69,7 @@ class UiRouteHome extends StatelessWidget {
                       itemBuilder: (context, index) =>
                           reportsList.isNotEmpty && reportsList[0].isNotEmpty
                           ? UiWidgetCardHomeReport(
-                                  classReport: signal<ClassReport>(reportsList[0].elementAt(index)),
+                                  classReport: reportsList[0].elementAt(index),
                                 )
                                 .animate(autoPlay: true)
                                 .fadeIn(duration: const Duration(seconds: 1))
@@ -90,7 +90,7 @@ class UiRouteHome extends StatelessWidget {
                       itemBuilder: (context, index) =>
                           reportsList.isNotEmpty && reportsList[1].isNotEmpty
                           ? UiWidgetCardHomeReport(
-                                  classReport: signal<ClassReport>(reportsList[1].elementAt(index)),
+                                  classReport: reportsList[1].elementAt(index),
                                 )
                                 .animate(autoPlay: true)
                                 .fadeIn(duration: const Duration(seconds: 1))

@@ -100,7 +100,6 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                         ),
                       ),
                       FTextFormField(
-                        autofocus: true,
                         textInputAction: .next,
                         description: const Text("Location"),
                         autovalidateMode: .onUserInteraction,
@@ -169,7 +168,7 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                       ),
                     ),
                   ),
-                  FTextFormField( 
+                  FTextFormField(
                     textInputAction: .done,
                     description: const Text("Price"),
                     autovalidateMode: .onUserInteraction,
