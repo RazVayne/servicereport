@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:servicereport/signals/signal_sqflite.dart';
 
 class ClassReport {
@@ -8,6 +10,7 @@ class ClassReport {
   int duration = 0;
   int price = 0;
   int payed = 0;
+  Uint8List? signature;
 
   ClassReport();
 
@@ -28,7 +31,8 @@ class ClassReport {
       description = map[descriptionColumn] as String,
       duration = map[durationColumn] as int,
       price = map[priceColumn] as int,
-      payed = map[payedColumn] as int;
+      payed = map[payedColumn] as int,
+      signature = map[signatureColumn] as Uint8List;
 
   Map<String, Object?> toMap() {
     return <String, Object?>{
@@ -38,6 +42,7 @@ class ClassReport {
       durationColumn: duration,
       priceColumn: price,
       payedColumn: payed,
+      signatureColumn: signature,
     };
   }
 
@@ -67,5 +72,9 @@ class ClassReport {
 
   void setPayed(int payed) {
     this.payed = payed;
+  }
+
+  void setSignature(Uint8List signature) {
+    this.signature = signature;
   }
 }

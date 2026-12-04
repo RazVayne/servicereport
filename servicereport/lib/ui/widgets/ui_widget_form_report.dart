@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
+import 'package:signature/signature.dart';
 
 class UiWidgetFormReport extends StatefulWidget {
   final ClassReport classReport;
@@ -23,18 +24,37 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
   var _isPayed = false;
   final TextEditingController _locationTextEditingController =
       TextEditingController();
+  final SignatureController _signatureController = SignatureController();
+  Widget _signatureWidget = SizedBox.shrink();
 
   @override
   void initState() {
     super.initState();
+
     _locationTextEditingController.text = widget.isUpdate
         ? widget.classReport.location
         : '';
+
+    if (widget.isUpdate) {
+      if (widget.classReport.signature != null) {
+        if (widget.classReport.signature!.isNotEmpty) {
+          _signatureWidget = Image.memory(widget.classReport.signature!);
+        }
+      }
+    } else {
+      _signatureWidget = Signature(
+        controller: _signatureController,
+        height: 300,
+        width: 300,
+        key: const Key('signatureWidget'),
+      );
+    }
   }
 
   @override
   void dispose() {
     _locationTextEditingController.dispose();
+    _signatureController.dispose();
     super.dispose();
   }
 
@@ -209,6 +229,7 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                       },
                     ),
                   ),
+                  _signatureWidget,
                 ],
               ),
             ),

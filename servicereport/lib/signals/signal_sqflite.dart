@@ -17,9 +17,10 @@ const String descriptionColumn = 'description';
 const String durationColumn = 'duration';
 const String priceColumn = 'price';
 const String payedColumn = 'payed';
+const String signatureColumn = 'signature';
 const String tableDelete = 'DROP TABLE $tableName';
 const String tableCreate =
-    'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL)';
+    'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL, $signatureColumn BLOB)';
 
 class SignalSqflite {
   var reportsListPayed = listSignal<ClassReport>([]);
@@ -45,7 +46,7 @@ class SignalSqflite {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute(tableCreate);
       },
