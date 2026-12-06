@@ -86,7 +86,10 @@ class SignalSqflite {
         } else {
           reportsListPayed.add(report);
         }
-        locationsList.add(report.location);
+
+        if (!locationsList.contains(report.location)) {
+          locationsList.add(report.location);
+        }
       }
     }
 

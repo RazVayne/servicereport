@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
+import 'package:servicereport/ui/widgets/ui_widget_signature.dart';
 import 'package:signature/signature.dart';
 
 class UiWidgetFormReport extends StatefulWidget {
@@ -25,7 +26,7 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
   final TextEditingController _locationTextEditingController =
       TextEditingController();
   final SignatureController _signatureController = SignatureController();
-  Widget _signatureWidget = SizedBox.shrink();
+  Widget _signatureWidget = const Text("No signature found.");
 
   @override
   void initState() {
@@ -42,12 +43,10 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
         }
       }
     } else {
-      _signatureWidget = Signature(
-        controller: _signatureController,
-        height: 300,
-        width: 300,
-        key: const Key('signatureWidget'),
-      );
+      _signatureController.onDrawEnd = () async {
+        widget.classReport.signature = await _signatureController.toPngBytes();
+      };
+      _signatureWidget = UiWidgetSignature(_signatureController);
     }
   }
 
@@ -229,7 +228,12 @@ class _UiWidgetFormReportState extends State<UiWidgetFormReport> {
                       },
                     ),
                   ),
-                  _signatureWidget,
+                  FCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: _signatureWidget,
+                    ),
+                  ),
                 ],
               ),
             ),

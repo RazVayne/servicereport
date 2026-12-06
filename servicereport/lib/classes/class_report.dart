@@ -32,7 +32,7 @@ class ClassReport {
       duration = map[durationColumn] as int,
       price = map[priceColumn] as int,
       payed = map[payedColumn] as int,
-      signature = map[signatureColumn] as Uint8List;
+      signature = map[signatureColumn] as Uint8List?;
 
   Map<String, Object?> toMap() {
     return <String, Object?>{
