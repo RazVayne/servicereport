@@ -9,6 +9,7 @@ import 'package:servicereport/signals/signal_sqflite.dart';
 import 'package:servicereport/ui/permanent/ui_perm_bottom_nav_bar.dart';
 import 'package:servicereport/ui/routes/ui_route_form_report.dart';
 import 'package:servicereport/ui/routes/ui_route_home.dart';
+import 'package:servicereport/ui/routes/ui_route_reports.dart';
 import 'package:servicereport/ui/routes/ui_route_no_connection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +36,7 @@ Future<void> main() async {
 
 final router = GoRouter(
   navigatorKey: rootNavigatorKey,
+  initialLocation: '/home',
   routes: [
     StatefulShellRoute.indexedStack(
       restorationScopeId: 'router',
@@ -53,9 +55,9 @@ final router = GoRouter(
         StatefulShellBranch(
           restorationScopeId: 'homeRoute',
           routes: [
-            GoRoute(path: '/', builder: (context, state) => UiRouteHome()),
+            GoRoute(path: '/home', builder: (context, state) => UiRouteHome()),
             GoRoute(
-              path: '/add_service_report',
+              path: '/home/add_service_report',
               builder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>;
                 return UiRouteFormReport(
@@ -67,13 +69,21 @@ final router = GoRouter(
           ],
         ),
         StatefulShellBranch(
+          restorationScopeId: 'reportsRoute',
           routes: [
-            GoRoute(path: '/', builder: (context, state) => UiRouteHome()),
+            GoRoute(
+              path: '/reports',
+              builder: (context, state) => UiRouteReports(),
+            ),
           ],
         ),
         StatefulShellBranch(
+          restorationScopeId: 'settingsRoute',
           routes: [
-            GoRoute(path: '/', builder: (context, state) => UiRouteHome()),
+            GoRoute(
+              path: '/settings',
+              builder: (context, state) => UiRouteReports(),
+            ),
           ],
         ),
       ],

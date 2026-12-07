@@ -1,11 +1,10 @@
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
-import 'package:servicereport/ui/widgets/ui_widget_card_home_report.dart';
-import 'package:signals/signals_hooks.dart';
+import 'package:signals/signals_flutter.dart';
 
 class UiRouteHome extends StatelessWidget {
   const UiRouteHome({super.key});
@@ -51,71 +50,7 @@ class UiRouteHome extends StatelessWidget {
           ),
         ];
       },
-      body: SignalBuilder(
-        builder: (context) => signalSqflite.reportsListFuture.value.map(
-          data: (reportsList) {
-            return Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSize(
-                    duration: const Duration(seconds: 1),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.all(8.0),
-                      itemCount: reportsList[0].length,
-                      itemBuilder: (context, index) =>
-                          reportsList.isNotEmpty && reportsList[0].isNotEmpty
-                          ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[0].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1))
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                  FDivider()
-                      .animate(autoPlay: true)
-                      .fadeIn(duration: const Duration(seconds: 1)),
-
-                  AnimatedSize(
-                    duration: const Duration(seconds: 1),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.all(8.0),
-                      itemCount: reportsList[1].length,
-                      itemBuilder: (context, index) =>
-                          reportsList.isNotEmpty && reportsList[1].isNotEmpty
-                          ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[1].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1))
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-          error: (err, stack) => Center(
-            child: FTile(
-              prefix: const Icon(FLucideIcons.bug),
-              title: Text(err.toString()),
-              suffix: FButton.icon(
-                child: const Icon(FLucideIcons.rotateCcw),
-                onPress: () {
-                  signalSqflite.reportsListFuture.refresh();
-                },
-              ),
-            ),
-          ),
-          loading: () => Center(child: FCircularProgress()),
-        ),
-      ),
+      body: SignalBuilder(builder: (context) => Placeholder()),
     );
   }
 }
