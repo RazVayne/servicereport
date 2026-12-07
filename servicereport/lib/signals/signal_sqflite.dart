@@ -78,6 +78,7 @@ class SignalSqflite {
     reportsListUnpayed.clear();
     locationsList.clear();
     unpayedReportsCount.value = 0;
+
     if (reportsListDatabase.isNotEmpty) {
       for (var report in reportsListDatabase) {
         if (report.payed == 0) {
