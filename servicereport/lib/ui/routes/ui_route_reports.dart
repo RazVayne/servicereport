@@ -7,7 +7,7 @@ import 'package:servicereport/main.dart';
 import 'package:servicereport/ui/widgets/ui_widget_card_home_report.dart';
 import 'package:signals/signals_hooks.dart';
 
-class UiRouteReports extends StatelessWidget {
+class UiRouteReports extends SignalWidget {
   const UiRouteReports({super.key});
 
   @override
@@ -18,29 +18,28 @@ class UiRouteReports extends StatelessWidget {
           SliverAppBar(
             expandedHeight: 150.0,
             flexibleSpace: FlexibleSpaceBar(
-              title: SignalBuilder(
-                builder: (context) => FHeader(
-                  title: Text(
-                    signalSqflite.unpayedReportsCount.value == 0
-                        ? "No due services."
-                        : "${signalSqflite.unpayedReportsCount.value} unpayed services.",
-                  ),
-                  suffixes: [
-                    FHeaderAction(
-                      icon: const Icon(FLucideIcons.plus),
-                      onPress: () {
-                        context.push(
-                          '/home/add_service_report',
-                          extra: {
-                            'classReport': ClassReport(),
-                            'isUpdate': false,
-                          },
-                        );
-                      },
-                    ),
-                  ],
+              title: FHeader(
+                title: Text(
+                  signalSqflite.unpayedReportsCount.value == 0
+                      ? "No due services."
+                      : "${signalSqflite.unpayedReportsCount.value} unpayed services.",
                 ),
+                suffixes: [
+                  FHeaderAction(
+                    icon: const Icon(FLucideIcons.plus),
+                    onPress: () {
+                      context.push(
+                        '/home/add_service_report',
+                        extra: {
+                          'classReport': ClassReport(),
+                          'isUpdate': false,
+                        },
+                      );
+                    },
+                  ),
+                ],
               ),
+
               centerTitle: true,
               expandedTitleScale: 1,
               background: Image.asset(
@@ -51,70 +50,68 @@ class UiRouteReports extends StatelessWidget {
           ),
         ];
       },
-      body: SignalBuilder(
-        builder: (context) => signalSqflite.reportsListFuture.value.map(
-          data: (reportsList) {
-            return Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSize(
-                    duration: const Duration(seconds: 1),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.all(8.0),
-                      itemCount: reportsList[0].length,
-                      itemBuilder: (context, index) =>
-                          reportsList.isNotEmpty && reportsList[0].isNotEmpty
-                          ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[0].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1))
-                          : const SizedBox.shrink(),
-                    ),
+      body: signalSqflite.reportsListFuture.value.map(
+        data: (reportsList) {
+          return Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedSize(
+                  duration: const Duration(seconds: 1),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.all(8.0),
+                    itemCount: reportsList[0].length,
+                    itemBuilder: (context, index) =>
+                        reportsList.isNotEmpty && reportsList[0].isNotEmpty
+                        ? UiWidgetCardHomeReport(
+                                classReport: reportsList[0].elementAt(index),
+                              )
+                              .animate(autoPlay: true)
+                              .fadeIn(duration: const Duration(seconds: 1))
+                        : const SizedBox.shrink(),
                   ),
-                  FDivider()
-                      .animate(autoPlay: true)
-                      .fadeIn(duration: const Duration(seconds: 1)),
+                ),
+                FDivider()
+                    .animate(autoPlay: true)
+                    .fadeIn(duration: const Duration(seconds: 1)),
 
-                  AnimatedSize(
-                    duration: const Duration(seconds: 1),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.all(8.0),
-                      itemCount: reportsList[1].length,
-                      itemBuilder: (context, index) =>
-                          reportsList.isNotEmpty && reportsList[1].isNotEmpty
-                          ? UiWidgetCardHomeReport(
-                                  classReport: reportsList[1].elementAt(index),
-                                )
-                                .animate(autoPlay: true)
-                                .fadeIn(duration: const Duration(seconds: 1))
-                          : const SizedBox.shrink(),
-                    ),
+                AnimatedSize(
+                  duration: const Duration(seconds: 1),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.all(8.0),
+                    itemCount: reportsList[1].length,
+                    itemBuilder: (context, index) =>
+                        reportsList.isNotEmpty && reportsList[1].isNotEmpty
+                        ? UiWidgetCardHomeReport(
+                                classReport: reportsList[1].elementAt(index),
+                              )
+                              .animate(autoPlay: true)
+                              .fadeIn(duration: const Duration(seconds: 1))
+                        : const SizedBox.shrink(),
                   ),
-                ],
-              ),
-            );
-          },
-          error: (err, stack) => Center(
-            child: FTile(
-              prefix: const Icon(FLucideIcons.bug),
-              title: Text(err.toString()),
-              suffix: FButton.icon(
-                child: const Icon(FLucideIcons.rotateCcw),
-                onPress: () {
-                  signalSqflite.reportsListFuture.refresh();
-                },
-              ),
+                ),
+              ],
+            ),
+          );
+        },
+        error: (err, stack) => Center(
+          child: FTile(
+            prefix: const Icon(FLucideIcons.bug),
+            title: Text(err.toString()),
+            suffix: FButton.icon(
+              child: const Icon(FLucideIcons.rotateCcw),
+              onPress: () {
+                signalSqflite.reportsListFuture.refresh();
+              },
             ),
           ),
-          loading: () => Center(child: FCircularProgress()),
         ),
+        loading: () => Center(child: FCircularProgress()),
       ),
     );
   }

@@ -8,7 +8,7 @@ import 'package:servicereport/ui/widgets/ui_widget_google_account_nav_bar_item.d
 import 'package:servicereport/ui/widgets/ui_widget_no_account_nav_bar_item.dart';
 import 'package:signals/signals_flutter.dart';
 
-class UiPermBottomNavBar extends StatefulWidget {
+class UiPermBottomNavBar extends SignalStatefulWidget {
   final StatefulNavigationShell statefulNavigationShell;
   const UiPermBottomNavBar({super.key, required this.statefulNavigationShell});
 
@@ -68,39 +68,33 @@ class _UiPermBottomNavBarState extends State<UiPermBottomNavBar> {
               showAuthorizationDialog(context);
             }
           },
-          child: SignalBuilder(
-            builder: (context) {
-              return signalGoogleSignIn.initGoogleSignIn.value.map(
-                data: (isInit) =>
-                    switch (signalGoogleSignIn.currentUser.value) {
-                      null => UiWidgetNoAccountNavBarItem(),
-                      final user => UiWidgetGoogleAccountNavBarItem(
-                        googleIdentity: user,
-                      ),
-                    },
-                error: (err, stack) {
-                  if (context.mounted & !errorToastShown) {
-                    errorToastShown = true;
-                    showFToast(
-                      context: context,
-                      title: const Text('Google Sign-in error'),
-                      description: Text(err.toString()),
-                    );
-                  }
-                  return FBottomNavigationBarItem(
-                    icon: FButton.icon(
-                      onPress: () {
-                        signalGoogleSignIn.initGoogleSignIn.refresh();
-                      },
-                      child: const Icon(FLucideIcons.userX),
-                    ),
-                    label: const Text("Sign-in init error"),
-                  );
-                },
-                loading: () =>
-                    FBottomNavigationBarItem(icon: FCircularProgress()),
+          child: signalGoogleSignIn.initGoogleSignIn.value.map(
+            data: (isInit) => switch (signalGoogleSignIn.currentUser.value) {
+              null => UiWidgetNoAccountNavBarItem(),
+              final user => UiWidgetGoogleAccountNavBarItem(
+                googleIdentity: user,
+              ),
+            },
+            error: (err, stack) {
+              if (context.mounted & !errorToastShown) {
+                errorToastShown = true;
+                showFToast(
+                  context: context,
+                  title: const Text('Google Sign-in error'),
+                  description: Text(err.toString()),
+                );
+              }
+              return FBottomNavigationBarItem(
+                icon: FButton.icon(
+                  onPress: () {
+                    signalGoogleSignIn.initGoogleSignIn.refresh();
+                  },
+                  child: const Icon(FLucideIcons.userX),
+                ),
+                label: const Text("Sign-in init error"),
               );
             },
+            loading: () => FBottomNavigationBarItem(icon: FCircularProgress()),
           ),
         ),
       ],

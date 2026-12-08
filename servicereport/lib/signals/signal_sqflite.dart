@@ -25,9 +25,14 @@ const String tableCreate =
 class SignalSqflite {
   var reportsListPayed = listSignal<ClassReport>([]);
   var reportsListUnpayed = listSignal<ClassReport>([]);
-  var locationsList = listSignal<String>([]);
   var reportsListDatabase = listSignal<ClassReport>([]);
-  late var databaseReportsList = <Map<String, Object?>>[];
+
+  late var databaseReportsMap = <Map<String, Object?>>[];
+
+  var locationsList = listSignal<String>([]);
+  var unpayedLocationsValueMap = mapSignal<String, int>({});
+  var payedLocationsValueMap = mapSignal<String, int>({});
+
   var unpayedReportsCount = signal(0);
 
   var database = futureSignal<Database>(() async {
@@ -62,29 +67,42 @@ class SignalSqflite {
   }, options: AsyncSignalOptions(dependencies: [database]));
 
   Future<List<List<ClassReport>>> getReports() async {
-    databaseReportsList.clear();
+    databaseReportsMap.clear();
     if (database.value.value != null) {
-      databaseReportsList.addAll(await database.value.value!.query(tableName));
+      databaseReportsMap.addAll(await database.value.value!.query(tableName));
     }
 
     reportsListDatabase.clear();
-    if (databaseReportsList.isNotEmpty) {
-      for (var databaseReport in databaseReportsList) {
+    if (databaseReportsMap.isNotEmpty) {
+      for (var databaseReport in databaseReportsMap) {
         reportsListDatabase.add(ClassReport.fromMap(databaseReport));
       }
     }
 
+    return processList();
+  }
+
+  List<List<ClassReport>> processList() {
     reportsListPayed.clear();
     reportsListUnpayed.clear();
     locationsList.clear();
+
+    unpayedLocationsValueMap.clear();
+    payedLocationsValueMap.clear();
+
     unpayedReportsCount.value = 0;
 
     if (reportsListDatabase.isNotEmpty) {
       for (var report in reportsListDatabase) {
         if (report.payed == 0) {
           unpayedReportsCount.value++;
+
+          addTotals(report, unpayedLocationsValueMap);
+
           reportsListUnpayed.add(report);
         } else {
+          addTotals(report, payedLocationsValueMap);
+
           reportsListPayed.add(report);
         }
 
@@ -95,6 +113,11 @@ class SignalSqflite {
     }
 
     return [reportsListUnpayed, reportsListPayed];
+  }
+
+  void addTotals(ClassReport report, Map<String, int> map) {
+    map['total'] = (map['total'] ?? 0) + report.price;
+    map[report.location] = (map[report.location] ?? 0) + report.price;
   }
 
   Future<int> deleteReport(ClassReport report) async {
