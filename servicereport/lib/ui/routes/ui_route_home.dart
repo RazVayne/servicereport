@@ -1,9 +1,13 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
 import 'package:signals/signals_flutter.dart';
+
+var pieTouchIndex = signal<int>(-1);
 
 class UiRouteHome extends SignalWidget {
   const UiRouteHome({super.key});
@@ -27,7 +31,7 @@ class UiRouteHome extends SignalWidget {
                     icon: const Icon(FLucideIcons.plus),
                     onPress: () {
                       context.push(
-                        '/add_service_report',
+                        '/home/add_service_report',
                         extra: {
                           'classReport': ClassReport(),
                           'isUpdate': false,
@@ -56,67 +60,118 @@ class UiRouteHome extends SignalWidget {
           children: [
             signalSqflite.unpayedLocationsValueMap.isNotEmpty
                 ? FCard(
-                    child: Column(
-                      mainAxisSize: .min,
-                      spacing: 8.0,
-                      children: [
-                        FHeader(
-                          title: const Text('Unpayed services.'),
-                          suffixes: [
-                            FBadge(
-                              child: Text(
-                                '${signalSqflite.unpayedLocationsValueMap['total']}',
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisSize: .min,
+                            spacing: 8.0,
+                            children: [
+                              FHeader(
+                                title: const Text('Unpayed services.'),
+                                suffixes: [
+                                  FBadge(
+                                    child: Text(
+                                      '${signalSqflite.unpayedLocationsValueMap['total']}',
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                        for (final entry
-                            in signalSqflite.unpayedLocationsValueMap.entries)
-                          if (entry.key != 'total')
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: FTile(
-                                title: Text(entry.key),
-                                suffix: FBadge(
-                                  child: Text(entry.value.toString()),
+                              AspectRatio(
+                                aspectRatio: 1.75,
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: PieChart(
+                                    PieChartData(
+                                      pieTouchData: PieTouchData(
+                                        touchCallback: (event, pieTouchResponse) {
+                                          if (!event
+                                                  .isInterestedForInteractions ||
+                                              pieTouchResponse == null ||
+                                              pieTouchResponse.touchedSection ==
+                                                  null) {
+                                            pieTouchIndex.value = -1;
+                                            return;
+                                          }
+
+                                          pieTouchIndex.value = pieTouchResponse
+                                              .touchedSection!
+                                              .touchedSectionIndex;
+                                        },
+                                      ),
+                                      sections: List.from(
+                                        signalSqflite
+                                            .unpayedLocationsValueMap
+                                            .entries
+                                            .map((element) {
+                                              if (element.key != 'total') {
+                                                return PieChartSectionData(
+                                                  radius: 105.0,
+                                                  value: element.value
+                                                      .toDouble(),
+                                                  title: element.value
+                                                      .toString(),
+                                                  badgePositionPercentageOffset:
+                                                      1,
+                                                  badgeWidget: FBadge(
+                                                    child: Text(element.key),
+                                                  ),
+                                                );
+                                              } else {
+                                                return PieChartSectionData(
+                                                  value: 0,
+                                                );
+                                              }
+                                            }),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                      ],
-                    ),
-                  )
+                            ],
+                          ),
+                        ),
+                      )
+                      .animate(autoPlay: true)
+                      .fadeIn(duration: const Duration(seconds: 1))
                 : SizedBox.shrink(),
             signalSqflite.payedLocationsValueMap.isNotEmpty
                 ? FCard(
-                    child: Column(
-                      mainAxisSize: .min,
-                      spacing: 8.0,
-                      children: [
-                        FHeader(
-                          title: const Text('Unpayed services.'),
-                          suffixes: [
-                            FBadge(
-                              child: Text(
-                                '${signalSqflite.payedLocationsValueMap['total']}',
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisSize: .min,
+                            spacing: 8.0,
+                            children: [
+                              FHeader(
+                                title: const Text('Payed services.'),
+                                suffixes: [
+                                  FBadge(
+                                    child: Text(
+                                      '${signalSqflite.payedLocationsValueMap['total']}',
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                              for (final entry
+                                  in signalSqflite
+                                      .payedLocationsValueMap
+                                      .entries)
+                                if (entry.key != 'total')
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: FTile(
+                                      title: Text(entry.key),
+                                      suffix: FBadge(
+                                        child: Text(entry.value.toString()),
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                          ),
                         ),
-                        for (final entry
-                            in signalSqflite.payedLocationsValueMap.entries)
-                          if (entry.key != 'total')
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: FTile(
-                                title: Text(entry.key),
-                                suffix: FBadge(
-                                  child: Text(entry.value.toString()),
-                                ),
-                              ),
-                            ),
-                      ],
-                    ),
-                  )
+                      )
+                      .animate(autoPlay: true)
+                      .fadeIn(duration: const Duration(seconds: 1))
                 : SizedBox.shrink(),
           ],
         ),

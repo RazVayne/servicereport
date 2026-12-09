@@ -30,6 +30,7 @@ Future<void> main() async {
     cacheOptions: const SharedPreferencesWithCacheOptions(),
   );
   await signalConnectivityPlus.initConnection();
+  await signalSqflite.reportsListFuture.refresh();
 
   runApp(const MainApp());
 }
@@ -100,7 +101,7 @@ final router = GoRouter(
     if (!isOnline && !isGoingToNoConnection) {
       return '/no_connection';
     } else if (isOnline && isGoingToNoConnection) {
-      return '/';
+      return '/home';
     } else {
       return null;
     }
