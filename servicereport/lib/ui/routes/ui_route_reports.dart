@@ -22,7 +22,7 @@ class UiRouteReports extends SignalWidget {
                 title: Text(
                   signalSqflite.unpayedReportsCount.value == 0
                       ? "No due services."
-                      : "${signalSqflite.unpayedReportsCount.value} unpayed services.",
+                      : "${signalSqflite.unpayedReportsCount.value} unpayed ${signalSqflite.unpayedReportsCount.value > 1 ? 'services' : 'service'}.",
                 ),
                 suffixes: [
                   FHeaderAction(
@@ -113,6 +113,6 @@ class UiRouteReports extends SignalWidget {
         ),
         loading: () => Center(child: FCircularProgress()),
       ),
-    );
+    ).animate(autoPlay: true).fadeIn(duration: const Duration(seconds: 1));
   }
 }

@@ -56,14 +56,55 @@ final router = GoRouter(
         StatefulShellBranch(
           restorationScopeId: 'homeRoute',
           routes: [
-            GoRoute(path: '/home', builder: (context, state) => UiRouteHome()),
+            GoRoute(
+              path: '/home',
+              pageBuilder: (context, state) {
+                return CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: UiRouteHome(),
+                  transitionDuration: const Duration(milliseconds: 200),
+                  transitionsBuilder:
+                      (
+                        BuildContext context,
+                        Animation<double> animation,
+                        Animation<double> secondaryAnimation,
+                        Widget child,
+                      ) {
+                        return FadeTransition(
+                          opacity: CurveTween(
+                            curve: Curves.easeInOut,
+                          ).animate(animation),
+                          child: child,
+                        );
+                      },
+                );
+              },
+            ),
             GoRoute(
               path: '/home/add_service_report',
-              builder: (context, state) {
+              pageBuilder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>;
-                return UiRouteFormReport(
-                  extra['classReport'],
-                  extra['isUpdate'],
+                return CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: UiRouteFormReport(
+                    extra['classReport'],
+                    extra['isUpdate'],
+                  ),
+                  transitionDuration: const Duration(milliseconds: 200),
+                  transitionsBuilder:
+                      (
+                        BuildContext context,
+                        Animation<double> animation,
+                        Animation<double> secondaryAnimation,
+                        Widget child,
+                      ) {
+                        return FadeTransition(
+                          opacity: CurveTween(
+                            curve: Curves.easeInOut,
+                          ).animate(animation),
+                          child: child,
+                        );
+                      },
                 );
               },
             ),
@@ -74,7 +115,27 @@ final router = GoRouter(
           routes: [
             GoRoute(
               path: '/reports',
-              builder: (context, state) => UiRouteReports(),
+              pageBuilder: (context, state) {
+                return CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: UiRouteReports(),
+                  transitionDuration: const Duration(milliseconds: 200),
+                  transitionsBuilder:
+                      (
+                        BuildContext context,
+                        Animation<double> animation,
+                        Animation<double> secondaryAnimation,
+                        Widget child,
+                      ) {
+                        return FadeTransition(
+                          opacity: CurveTween(
+                            curve: Curves.easeInOut,
+                          ).animate(animation),
+                          child: child,
+                        );
+                      },
+                );
+              },
             ),
           ],
         ),
@@ -83,7 +144,27 @@ final router = GoRouter(
           routes: [
             GoRoute(
               path: '/settings',
-              builder: (context, state) => UiRouteReports(),
+              pageBuilder: (context, state) {
+                return CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: UiRouteReports(),
+                  transitionDuration: const Duration(milliseconds: 200),
+                  transitionsBuilder:
+                      (
+                        BuildContext context,
+                        Animation<double> animation,
+                        Animation<double> secondaryAnimation,
+                        Widget child,
+                      ) {
+                        return FadeTransition(
+                          opacity: CurveTween(
+                            curve: Curves.easeInOut,
+                          ).animate(animation),
+                          child: child,
+                        );
+                      },
+                );
+              },
             ),
           ],
         ),
@@ -91,7 +172,27 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/no_connection',
-      builder: (context, state) => UiRouteNoConnection(),
+      pageBuilder: (context, state) {
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: UiRouteNoConnection(),
+          transitionDuration: const Duration(milliseconds: 200),
+          transitionsBuilder:
+              (
+                BuildContext context,
+                Animation<double> animation,
+                Animation<double> secondaryAnimation,
+                Widget child,
+              ) {
+                return FadeTransition(
+                  opacity: CurveTween(
+                    curve: Curves.easeInOut,
+                  ).animate(animation),
+                  child: child,
+                );
+              },
+        );
+      },
     ),
   ],
   refreshListenable: signalConnectivityPlus.isConnected,

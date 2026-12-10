@@ -30,8 +30,20 @@ class SignalSqflite {
   late var databaseReportsMap = <Map<String, Object?>>[];
 
   var locationsList = listSignal<String>([]);
+
   var unpayedLocationsValueMap = mapSignal<String, int>({});
+  late var unpayedLocationsList = Computed(() {
+    return unpayedLocationsValueMap.entries
+        .where((entry) => entry.key != 'total')
+        .toList();
+  });
+
   var payedLocationsValueMap = mapSignal<String, int>({});
+  late var payedLocationsList = Computed(() {
+    return payedLocationsValueMap.entries
+        .where((entry) => entry.key != 'total')
+        .toList();
+  });
 
   var unpayedReportsCount = signal(0);
 

@@ -1,13 +1,11 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:servicereport/classes/class_report.dart';
 import 'package:servicereport/main.dart';
+import 'package:servicereport/ui/widgets/ui_widget_piechart.dart';
 import 'package:signals/signals_flutter.dart';
-
-var pieTouchIndex = signal<int>(-1);
 
 class UiRouteHome extends SignalWidget {
   const UiRouteHome({super.key});
@@ -24,7 +22,7 @@ class UiRouteHome extends SignalWidget {
                 title: Text(
                   signalSqflite.unpayedReportsCount.value == 0
                       ? "No due services."
-                      : "${signalSqflite.unpayedReportsCount.value} unpayed services.",
+                      : "${signalSqflite.unpayedReportsCount.value} unpayed ${signalSqflite.unpayedReportsCount.value > 1 ? 'services' : 'service'}.",
                 ),
                 suffixes: [
                   FHeaderAction(
@@ -61,10 +59,13 @@ class UiRouteHome extends SignalWidget {
             signalSqflite.unpayedLocationsValueMap.isNotEmpty
                 ? FCard(
                         child: Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.only(
+                            left: 8.0,
+                            right: 8.0,
+                            bottom: 12.0,
+                          ),
                           child: Column(
                             mainAxisSize: .min,
-                            spacing: 8.0,
                             children: [
                               FHeader(
                                 title: const Text('Unpayed services.'),
@@ -76,56 +77,8 @@ class UiRouteHome extends SignalWidget {
                                   ),
                                 ],
                               ),
-                              AspectRatio(
-                                aspectRatio: 1.75,
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: PieChart(
-                                    PieChartData(
-                                      pieTouchData: PieTouchData(
-                                        touchCallback: (event, pieTouchResponse) {
-                                          if (!event
-                                                  .isInterestedForInteractions ||
-                                              pieTouchResponse == null ||
-                                              pieTouchResponse.touchedSection ==
-                                                  null) {
-                                            pieTouchIndex.value = -1;
-                                            return;
-                                          }
-
-                                          pieTouchIndex.value = pieTouchResponse
-                                              .touchedSection!
-                                              .touchedSectionIndex;
-                                        },
-                                      ),
-                                      sections: List.from(
-                                        signalSqflite
-                                            .unpayedLocationsValueMap
-                                            .entries
-                                            .map((element) {
-                                              if (element.key != 'total') {
-                                                return PieChartSectionData(
-                                                  radius: 105.0,
-                                                  value: element.value
-                                                      .toDouble(),
-                                                  title: element.value
-                                                      .toString(),
-                                                  badgePositionPercentageOffset:
-                                                      1,
-                                                  badgeWidget: FBadge(
-                                                    child: Text(element.key),
-                                                  ),
-                                                );
-                                              } else {
-                                                return PieChartSectionData(
-                                                  value: 0,
-                                                );
-                                              }
-                                            }),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              UiWidgetPieChart(
+                                signalSqflite.unpayedLocationsList.value,
                               ),
                             ],
                           ),
@@ -137,10 +90,13 @@ class UiRouteHome extends SignalWidget {
             signalSqflite.payedLocationsValueMap.isNotEmpty
                 ? FCard(
                         child: Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.only(
+                            left: 8.0,
+                            right: 8.0,
+                            bottom: 12.0,
+                          ),
                           child: Column(
                             mainAxisSize: .min,
-                            spacing: 8.0,
                             children: [
                               FHeader(
                                 title: const Text('Payed services.'),
@@ -152,20 +108,9 @@ class UiRouteHome extends SignalWidget {
                                   ),
                                 ],
                               ),
-                              for (final entry
-                                  in signalSqflite
-                                      .payedLocationsValueMap
-                                      .entries)
-                                if (entry.key != 'total')
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: FTile(
-                                      title: Text(entry.key),
-                                      suffix: FBadge(
-                                        child: Text(entry.value.toString()),
-                                      ),
-                                    ),
-                                  ),
+                              UiWidgetPieChart(
+                                signalSqflite.payedLocationsList.value,
+                              ),
                             ],
                           ),
                         ),
@@ -175,7 +120,7 @@ class UiRouteHome extends SignalWidget {
                 : SizedBox.shrink(),
           ],
         ),
-      ),
+      ).animate(autoPlay: true).fadeIn(duration: const Duration(seconds: 1)),
     );
   }
 }
