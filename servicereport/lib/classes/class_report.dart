@@ -25,10 +25,10 @@ class ClassReport {
   );
 
   ClassReport.fromMap(Map<String, Object?> map)
-    : id = map[idColumn] as int,
+    : id = map[reportsIdColumn] as int,
       date = map[dateColumn] as String,
-      location = map[locationColumn] as String,
-      description = map[descriptionColumn] as String,
+      location = map[reportsLocationColumn] as String,
+      description = map[reportsDescriptionColumn] as String,
       duration = map[durationColumn] as int,
       price = map[priceColumn] as int,
       payed = map[payedColumn] as int,
@@ -37,8 +37,8 @@ class ClassReport {
   Map<String, Object?> toMap() {
     return <String, Object?>{
       dateColumn: date,
-      locationColumn: location,
-      descriptionColumn: description,
+      reportsLocationColumn: location,
+      reportsDescriptionColumn: description,
       durationColumn: duration,
       priceColumn: price,
       payedColumn: payed,

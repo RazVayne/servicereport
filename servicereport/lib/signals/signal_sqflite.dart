@@ -9,18 +9,29 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart'
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 const String databaseName = 'reports.db';
-const String tableName = 'Reports';
-const String idColumn = 'id';
+
+const String reportsTableName = 'Reports';
+const String reportsIdColumn = 'id';
 const String dateColumn = 'date';
-const String locationColumn = 'location';
-const String descriptionColumn = 'description';
+const String reportsLocationColumn = 'location';
+const String reportsDescriptionColumn = 'description';
 const String durationColumn = 'duration';
 const String priceColumn = 'price';
 const String payedColumn = 'payed';
 const String signatureColumn = 'signature';
-const String tableDelete = 'DROP TABLE $tableName';
-const String tableCreate =
-    'CREATE TABLE $tableName ($idColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $locationColumn TEXT NOT NULL, $descriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL, $signatureColumn BLOB)';
+const String reportsTableDelete = 'DROP TABLE $reportsTableName';
+const String reportsTableCreate =
+    'CREATE TABLE $reportsTableName ($reportsIdColumn INTEGER PRIMARY KEY AUTOINCREMENT, $dateColumn TEXT NOT NULL, $reportsLocationColumn TEXT NOT NULL, $reportsDescriptionColumn TEXT NOT NULL, $durationColumn INT NOT NULL, $priceColumn INT NOT NULL, $payedColumn INT NOT NULL, $signatureColumn BLOB)';
+
+const String tasksTableName = 'Tasks';
+const String tasksIdColumn = 'id';
+const String tasksLocationColumn = 'location';
+const String nameColumn = 'name';
+const String tasksDescriptionColumn = 'description';
+const String completedColumn = 'column';
+const String tasksTableDelete = 'DROP TABLE $tasksTableName';
+const String tasksTableCreate =
+    'CREATE TABLE $tasksTableName ($tasksIdColumn INTEGER PRIMARY KEY AUTOINCREMENT), $tasksLocationColumn TEXT NOT NULL, $nameColumn TEXT NOT NULL, $tasksDescriptionColumn TEXT NOT NULL, $completedColumn INT NOT NULL';
 
 class SignalSqflite {
   var reportsListPayed = listSignal<ClassReport>([]);
@@ -65,11 +76,11 @@ class SignalSqflite {
       path,
       version: 3,
       onCreate: (db, version) async {
-        await db.execute(tableCreate);
+        await db.execute(reportsTableCreate);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
-        await db.rawQuery(tableDelete);
-        await db.execute(tableCreate);
+        await db.rawQuery(reportsTableDelete);
+        await db.execute(reportsTableCreate);
       },
     );
   });
@@ -81,7 +92,9 @@ class SignalSqflite {
   Future<List<List<ClassReport>>> getReports() async {
     databaseReportsMap.clear();
     if (database.value.value != null) {
-      databaseReportsMap.addAll(await database.value.value!.query(tableName));
+      databaseReportsMap.addAll(
+        await database.value.value!.query(reportsTableName),
+      );
     }
 
     reportsListDatabase.clear();
@@ -134,30 +147,30 @@ class SignalSqflite {
 
   Future<int> deleteReport(ClassReport report) async {
     return await database.value.value!.delete(
-      tableName,
-      where: '$idColumn = ?',
+      reportsTableName,
+      where: '$reportsIdColumn = ?',
       whereArgs: [report.id],
     );
   }
 
   Future<int> insertReport(ClassReport report) async {
-    return await database.value.value!.insert(tableName, report.toMap());
+    return await database.value.value!.insert(reportsTableName, report.toMap());
   }
 
   Future<int> updateReport(ClassReport report) async {
     return await database.value.value!.update(
-      tableName,
+      reportsTableName,
       report.toMap(),
-      where: '$idColumn = ?',
+      where: '$reportsIdColumn = ?',
       whereArgs: [report.id],
     );
   }
 
   Future<int> updateReportPayed(int id, int payed) async {
     return await database.value.value!.update(
-      tableName,
+      reportsTableName,
       {payedColumn: payed},
-      where: '$idColumn = ?',
+      where: '$reportsIdColumn = ?',
       whereArgs: [id],
     );
   }
